@@ -10,7 +10,7 @@ const app = express();
 app.use(express.json());
 
 app.use('/tasks', tasksRouter);
-app.use('/activity', activityRouter);
+app.use('/activitys', activityRouter);
 
 app.use((req, res, next) => {
   next(new HttpError(404, `Route not found: ${req.method} ${req.originalUrl}`));

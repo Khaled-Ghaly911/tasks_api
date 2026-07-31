@@ -1,54 +1,50 @@
 const fs = require('node:fs');
 const path = require('node:path');
+const { createId } = require('../../../utils/id');
 
-const fp = path.join(process.cwd(), 'data', 'activity.json');
+const activityFilePath = path.join(process.cwd(), 'data', 'activity.json');
 
-function loadDataA() {
-  if (!fs.existsSync(fp)) {
-    fs.writeFileSync(fp, '[]');
+function loadActivities() {
+  if (!fs.existsSync(activityFilePath)) {
+    fs.writeFileSync(activityFilePath, '[]');
   }
 
-  let raw = fs.readFileSync(fp, 'utf8');
-  if (!raw) {
-    raw = '[]';
+  let rawData = fs.readFileSync(activityFilePath, 'utf8');
+  if (!rawData) {
+    rawData = '[]';
   }
 
-  return JSON.parse(raw);
+  return JSON.parse(rawData);
 }
 
-function loadDataB() {
-  if (!fs.existsSync(fp)) {
-    fs.writeFileSync(fp, '[]');
-  }
-
-  let raw = fs.readFileSync(fp, 'utf8');
-  if (!raw) {
-    raw = '[]';
-  }
-
-  return JSON.parse(raw);
+function getAllActivities() {
+  const activities = loadActivities();
+  return activities;
 }
 
-function getAllActivity() {
-  const arr = loadDataA();
-  return arr;
-}
-
-function createNewActivity(b) {
-  const list = loadDataB();
-  const one = {
-    id: String(Date.now()),
-    action: b.action,
-    info: b.info,
+function createNewActivity(activityData) {
+  const activities = loadActivities();
+  const newActivity = {
+    id: createId(),
+    action: activityData.action,
+    info: activityData.info,
     when: new Date().toISOString(),
   };
 
-  list.push(one);
-  fs.writeFileSync(fp, JSON.stringify(list, null, 2));
-  return one;
+  activities.push(newActivity);
+  fs.writeFileSync(activityFilePath, JSON.stringify(activities, null, 2));
+  return newActivity;
 }
 
 module.exports = {
-  getAllActivity,
+  getAllActivities,
   createNewActivity,
 };
+
+
+// this is my own review in this code:
+// 1. the naming of methods and variables are not clear they are general,
+// 2. and that is bad for readability and maintainability.
+// 3. load a and load b methods are the same logic it is considered redundant code.
+// 4. createNewActivity method does not make use of the util function createId and there using date as an id,
+// make the risk of two activities having the same id if they are created in the exact same time.

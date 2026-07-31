@@ -1,17 +1,21 @@
-const aSvc = require('../services/activity.service');
+const activityService = require('../services/activity.service');
 
-function get_activity(req, res) {
-  const x = aSvc.getAllActivity();
-  res.json(x);
+function getActivities(req, res) {
+  const activities = activityService.getAllActivities();
+  res.json(activities);
 }
 
 function addActivity(req, res) {
   const bodyData = req.body || {};
-  const made = aSvc.createNewActivity(bodyData);
-  res.status(201).json(made);
+  const newActivity = activityService.createNewActivity(bodyData);
+  res.status(201).json(newActivity);
 }
 
 module.exports = {
-  get_activity,
+  getActivities,
   addActivity,
 };
+
+
+// this is my own review in the contoller:
+// 1. the name conventions of the methods are generic and unclear and they are not consistent.

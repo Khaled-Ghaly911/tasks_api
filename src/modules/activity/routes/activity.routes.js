@@ -1,10 +1,15 @@
 const express = require('express');
 
-const c = require('../controllers/activity.controller');
+const activityController = require('../controllers/activity.controller');
 
 const activityRouter = express.Router();
 
-activityRouter.get('/', c.get_activity);
-activityRouter.post('/', c.addActivity);
+activityRouter.get('/', activityController.getActivities);
+activityRouter.post('/', activityController.addActivity);
 
 module.exports = activityRouter;
+
+
+// my review on this code:
+// 1. there is no validation for the input,
+//  before hitting the controllers which makes the controllers vulnerable to invalid inputs.
