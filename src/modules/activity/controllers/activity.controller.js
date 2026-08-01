@@ -1,12 +1,12 @@
 const activityService = require('../services/activity.service');
 
-function listActivities(req, res) {
-  const activities = activityService.getAllActivities();
+async function listActivities(req, res) {
+  const activities = await activityService.getAllActivities();
   res.json(activities);
 }
 
-function createActivity(req, res) {
-  const newActivity = activityService.createNewActivity(req.body);
+async function createActivity(req, res) {
+  const newActivity = await activityService.createNewActivity(req.body);
   res.status(201).json(newActivity);
 }
 

@@ -1,29 +1,15 @@
-const fs = require('node:fs');
 const path = require('node:path');
 const { createId } = require('../../../utils/id');
+const { readJsonArray, writeJsonArray } = require('../../../utils/jsonStore');
 
 const activityFilePath = path.join(process.cwd(), 'data', 'activity.json');
 
-function loadActivities() {
-  if (!fs.existsSync(activityFilePath)) {
-    fs.writeFileSync(activityFilePath, '[]');
-  }
-
-  let rawData = fs.readFileSync(activityFilePath, 'utf8');
-  if (!rawData) {
-    rawData = '[]';
-  }
-
-  return JSON.parse(rawData);
+async function getAllActivities() {
+  return readJsonArray(activityFilePath);
 }
 
-function getAllActivities() {
-  const activities = loadActivities();
-  return activities;
-}
-
-function createNewActivity(activityData) {
-  const activities = loadActivities();
+async function createNewActivity(activityData) {
+  const activities = await readJsonArray(activityFilePath);
   const newActivity = {
     id: createId(),
     action: activityData.action,
@@ -32,7 +18,7 @@ function createNewActivity(activityData) {
   };
 
   activities.push(newActivity);
-  fs.writeFileSync(activityFilePath, JSON.stringify(activities, null, 2));
+  await writeJsonArray(activityFilePath, activities);
   return newActivity;
 }
 
