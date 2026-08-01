@@ -1,19 +1,18 @@
 const activityService = require('../services/activity.service');
 
-function getActivities(req, res) {
+function listActivities(req, res) {
   const activities = activityService.getAllActivities();
   res.json(activities);
 }
 
-function addActivity(req, res) {
-  const bodyData = req.body || {};
-  const newActivity = activityService.createNewActivity(bodyData);
+function createActivity(req, res) {
+  const newActivity = activityService.createNewActivity(req.body);
   res.status(201).json(newActivity);
 }
 
 module.exports = {
-  getActivities,
-  addActivity,
+  listActivities,
+  createActivity,
 };
 
 

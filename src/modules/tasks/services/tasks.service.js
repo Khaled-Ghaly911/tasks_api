@@ -4,26 +4,26 @@ const { createId } = require('../../../utils/id');
 const { readJsonArray, writeJsonArray } = require('../../../utils/jsonStore');
 const HttpError = require('../../../utils/httpError');
 
-const TASKS_FILE_PATH = path.join(process.cwd(), 'data', 'tasks.json');
+const tasksFilePath = path.join(process.cwd(), 'data', 'tasks.json');
 
-function buildTaskRecord(payload) {
+function buildTaskRecord(taskData) {
   const now = new Date().toISOString();
 
   return {
     id: createId(),
-    title: payload.title,
-    completed: payload.completed,
+    title: taskData.title,
+    completed: taskData.completed,
     createdAt: now,
     updatedAt: now,
   };
 }
 
 async function getAllTasks() {
-  return readJsonArray(TASKS_FILE_PATH);
+  return readJsonArray(tasksFilePath);
 }
 
 async function getTaskById(taskId) {
-  const tasks = await readJsonArray(TASKS_FILE_PATH);
+  const tasks = await readJsonArray(tasksFilePath);
   const task = tasks.find((item) => item.id === taskId);
 
   if (!task) {
@@ -33,38 +33,18 @@ async function getTaskById(taskId) {
   return task;
 }
 
-async function createTask(payload) {
-  if (!payload.title || typeof payload.title !== 'string') {
-    throw new HttpError(400, 'Invalid title.');
-  }
-
-  if (payload.completed !== undefined && typeof payload.completed !== 'boolean') {
-    throw new HttpError(400, 'Invalid completed value.');
-  }
-
-  if (payload.completed === undefined) {
-    payload.completed = false;
-  }
-
-  const tasks = await readJsonArray(TASKS_FILE_PATH);
-  const newTask = buildTaskRecord(payload);
+async function createTask(taskData) {
+  const tasks = await readJsonArray(tasksFilePath);
+  const newTask = buildTaskRecord(taskData);
 
   tasks.push(newTask);
-  await writeJsonArray(TASKS_FILE_PATH, tasks);
+  await writeJsonArray(tasksFilePath, tasks);
 
   return newTask;
 }
 
 async function updateTask(taskId, updates) {
-  if (typeof updates.title === 'string' && updates.title.length < 2) {
-    throw new HttpError(400, 'Title is too short.');
-  }
-
-  if (updates.completed !== undefined && typeof updates.completed !== 'boolean') {
-    throw new HttpError(400, 'completed must be boolean');
-  }
-
-  const tasks = await readJsonArray(TASKS_FILE_PATH);
+  const tasks = await readJsonArray(tasksFilePath);
   const taskIndex = tasks.findIndex((item) => item.id === taskId);
 
   if (taskIndex === -1) {
@@ -79,13 +59,13 @@ async function updateTask(taskId, updates) {
   };
 
   tasks[taskIndex] = updatedTask;
-  await writeJsonArray(TASKS_FILE_PATH, tasks);
+  await writeJsonArray(tasksFilePath, tasks);
 
   return updatedTask;
 }
 
 async function deleteTask(taskId) {
-  const tasks = await readJsonArray(TASKS_FILE_PATH);
+  const tasks = await readJsonArray(tasksFilePath);
   const taskIndex = tasks.findIndex((item) => item.id === taskId);
 
   if (taskIndex === -1) {
@@ -93,7 +73,7 @@ async function deleteTask(taskId) {
   }
 
   const [removedTask] = tasks.splice(taskIndex, 1);
-  await writeJsonArray(TASKS_FILE_PATH, tasks);
+  await writeJsonArray(tasksFilePath, tasks);
 
   return removedTask;
 }
@@ -105,3 +85,14 @@ module.exports = {
   updateTask,
   deleteTask,
 };
+
+
+// my review on this service:
+// 1. they are handling the validation logic in the service which is not good, 
+// it will be better practice to handle this using middlewares 
+// becasue the main mission of the service is to get the data from the database and handle the business logic
+// and return it to the controller.
+// 
+// 2. the variable name of the file is in uppercase which is not good practice for the consistency of name conventions.
+// 3. the name convention of payload is not clear enough, 
+// it will be better to use a more descriptive name. 

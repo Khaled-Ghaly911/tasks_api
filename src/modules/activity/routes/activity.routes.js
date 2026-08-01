@@ -1,11 +1,13 @@
 const express = require('express');
 
+const validate = require('../../../middleware/validate');
 const activityController = require('../controllers/activity.controller');
+const createActivitySchema = require('../schemas/createActivity.schema');
 
 const activityRouter = express.Router();
 
-activityRouter.get('/', activityController.getActivities);
-activityRouter.post('/', activityController.addActivity);
+activityRouter.get('/', activityController.listActivities);
+activityRouter.post('/', validate(createActivitySchema), activityController.createActivity);
 
 module.exports = activityRouter;
 
