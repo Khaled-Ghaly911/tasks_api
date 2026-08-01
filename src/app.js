@@ -11,7 +11,7 @@ const app = express();
 app.use(express.json());
 
 app.use('/tasks', tasksRouter);
-app.use('/activitys', activityRouter);
+app.use('/activity', activityRouter);
 app.use('/reports', reportsRouter);
 
 app.use((req, res, next) => {
